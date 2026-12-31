@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.10.5' }
-version = '2.3.6'
+version = '2.3.7'
 group = 'it.cov'
 repositories { mavenCentral() }
 dependencies {
@@ -10,4 +10,4 @@ dependencies {
 }
 java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
 sourceSets.main.java.srcDir '../src/main/java/it/cov/core'
-apply from: '../ceremony.gradle'
+apply from: '../tribute.gradle'

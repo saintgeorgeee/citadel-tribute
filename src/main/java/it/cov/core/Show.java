@@ -67,7 +67,7 @@ public final class Show {
             if(!takes.recorded(false,t))continue;
             var lead=author(t);
             if(lead.crouch()&&lead.pitch()>=38){
-                bowCue=max(bowCue,ceremony(t)+.45);
+                bowCue=max(bowCue,tribute(t)+.45);
                 break;
             }
         }
@@ -118,7 +118,7 @@ public final class Show {
         for(int j=1;j<=5;j++)a[j]/=sum;
         return a;
     }
-    public double ceremony(double t){return directing?t:takes.pace.ceremony(t);}
+    public double tribute(double t){return directing?t:takes.pace.tribute(t);}
     /** Continue at the last frame of an adjoining shot unless a shot already covers this cue. */
     public View cameraStart(double t){
         for(Track track:filmed){
@@ -152,7 +152,7 @@ public final class Show {
         }
         double cameraTime=t;
         if(t>=THRONE&&t<156.2){
-            cameraTime=ceremony(t);
+            cameraTime=tribute(t);
             if(takes.pace.duration(3)>=26&&t>=155.86)cameraTime=t;
         }else if(t>=156.2&&takes.recorded(true,t)){
             // Keep the throne in frame until the performer actually leaves the seat.
@@ -217,10 +217,10 @@ public final class Show {
             star&&t>=THRONE&&t<156.2,speed,phase,star&&((t>=126.35&&t<THRONE)||t>=157.15),
             star&&t>=126.9&&t<THRONE?(int)ceil((THRONE-t)*20):0,0,false,false);
     }
-    public Actor author(double t){return takes.apply(false,t,character("GlitchTM",glitch,ceremony(t)));}
+    public Actor author(double t){return takes.apply(false,t,character("GlitchTM",glitch,tribute(t)));}
     public Actor guest(Guest g,double t){
         double yaw=toDegrees(atan2(g.x,-41.5-g.z));
-        double actual=t;t=ceremony(t);
+        double actual=t;t=tribute(t);
         return takes.guest(guests.indexOf(g),actual,new Actor(g.name,g.x,g.y,g.z,yaw+g.yaw,yaw+g.yaw*.21,g.pitch+52*ease(g.bow,g.bow+.29,t),t>=g.bow,false,0,0,false,0,0,false,false));
     }
     public List<Prop> cookies(double t){

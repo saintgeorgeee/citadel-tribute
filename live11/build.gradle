@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.17.21' }
-version = '2.3.6'
+version = '2.3.7'
 group = 'it.cov'
 repositories { mavenCentral() }
 dependencies {
@@ -15,4 +15,4 @@ processResources { from('../live/src/main/resources') { include 'stage/**' } }
 tasks.named('compileJava') {
     source fileTree('../live/src/main/java') { include '**/Times.java', '**/Premiere.java', '**/Watch.java', '**/Soundtrack.java' }
 }
-apply from: '../ceremony.gradle'
+apply from: '../tribute.gradle'

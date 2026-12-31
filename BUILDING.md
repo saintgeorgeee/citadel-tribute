@@ -1,4 +1,4 @@
-# Building Citadel Ceremony
+# Building Citadel Tribute
 
 Use JDK 21 and the Gradle version for your target. Both versions require Fabric API.
 

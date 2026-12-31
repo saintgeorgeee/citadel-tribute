@@ -168,7 +168,7 @@ final class Cast {
         if(show.hasAuthor(t))actor(show.author(t));
         for(int n=0;n<show.guests.size();n++){
             var g=show.guests.get(n);
-            if(show.ceremony(t)>=g.start())actor(show.guest(g,t));
+            if(show.tribute(t)>=g.start())actor(show.guest(g,t));
         }
         int i=0;
         for(var p:show.cookies(t)){

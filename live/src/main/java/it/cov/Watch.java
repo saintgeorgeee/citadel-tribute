@@ -39,7 +39,7 @@ final class Watch {
         long now=System.currentTimeMillis(),left=clock.start-now;
         if(left<=0||mc.player==null||connection!=mc.getNetworkHandler())return;
         var font=mc.textRenderer;
-        String title="Citadel Completion Ceremony";
+        String title="Citadel Completion Tribute";
         long seconds=(left+999)/1000;
         if(mc.player.getVehicle() instanceof net.minecraft.entity.vehicle.AbstractBoatEntity){
             boatCountdown(ctx,seconds);
@@ -57,7 +57,7 @@ final class Watch {
         var font=MinecraftClient.getInstance().textRenderer;
         var action=Text.literal("DISMOUNT BOAT").formatted(net.minecraft.util.Formatting.BOLD);
         String middle="TO PARTICIPATE IN THE";
-        String event="CITADEL COMPLETION CEREMONY";
+        String event="CITADEL COMPLETION TRIBUTE";
         int width=ctx.getScaledWindowWidth(),height=ctx.getScaledWindowHeight();
         int widest=Math.max(2*font.getWidth(action),Math.max(font.getWidth(middle),font.getWidth(event)));
         float scale=Math.min(1.6f,Math.min((width-36f)/widest,height/140f));
@@ -124,7 +124,7 @@ final class Watch {
     int ceremony(){
         var mc=MinecraftClient.getInstance();
         if(!boatLabs(mc)||connection==null||connection!=mc.getNetworkHandler())
-            return note("Join BoatLabs to watch the ceremony.");
+            return note("Join BoatLabs to watch the tribute.");
         if(!on)return note("Checks are disabled. Use /cov3d on first.");
         if(!clock.complete)return note("Waiting for a confirmed Citadel of Void finish.");
         if(!clock.manual(System.currentTimeMillis()))return note("Countdown already in progress.");

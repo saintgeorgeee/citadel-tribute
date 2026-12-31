@@ -44,7 +44,7 @@ public final class Pace {
         return inverse?163+(t-start):start+(t-163);
     }
     // Keep the reveal, crowd and bow at game speed. Extra time is spent on the close-up.
-    public double ceremony(double t){
+    public double tribute(double t){
         if(t<Show.THRONE)return t;
         double elapsed=real(t)-real(Show.THRONE);
         return Math.min(155.85,Show.THRONE+elapsed);

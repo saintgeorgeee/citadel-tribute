@@ -3,7 +3,7 @@ def stageDir = file('../live/src/main/resources/stage')
 tasks.named('processResources') {
     from("../docs/pack.png") { into "assets/covsheep"; rename { "icon.png" } }
     exclude "**/*.wav", "**/*.mp3", "**/*.ogg"
-    from('../LICENSE') { rename { 'LICENSE-citadel-ceremony' } }
+    from('../LICENSE') { rename { 'LICENSE-citadel-tribute' } }
 }
 tasks.named('jar') {
     doFirst {

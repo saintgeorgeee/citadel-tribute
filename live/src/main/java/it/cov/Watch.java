@@ -10,7 +10,9 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 final class Watch {
     static final Path OFF=Path.of("config","cov3d.disabled");
     final Times parser=new Times();
+    static final Path FINISH=Path.of("config","cov3d","citadel-of-void.finished");
     final Premiere clock=new Premiere();
+    boolean confirmed=Files.isRegularFile(FINISH);
     boolean on=!Files.exists(OFF),table;
     long held;
     long deadline;
@@ -54,7 +56,14 @@ final class Watch {
             table=true;
             if(hit!=null&&!clock.complete){
                 clock.result(hit);
-                if(clock.complete&&clock.start==0)note("Citadel of Void has been beaten! Use /citadelceremony to watch and travel.");
+                if(clock.complete){
+                    confirmed=true;
+                    try{
+                        Files.createDirectories(FINISH.getParent());
+                        Files.writeString(FINISH,hit);
+                    }catch(Exception e){Live.LOG.warn("Could not save Citadel finish",e);}
+                }
+                if(clock.complete&&clock.start==0)note("Citadel of Void has been beaten! Use /citadelceremony rewatch to watch and travel.");
                 if(clock.start!=0)Live.LOG.info("Citadel premiere scheduled at {}",clock.start);
             }
             return !(s.startsWith("--- ")&&s.contains(" times for CitadelOfVoid ---")||
@@ -64,7 +73,7 @@ final class Watch {
     }
     void reset(){
         still=0;deadline=held=0;
-        clock.reset(System.currentTimeMillis());
+        clock.reset(System.currentTimeMillis(),confirmed);
     }
     int ceremony(){
         var mc=MinecraftClient.getInstance();
@@ -82,7 +91,7 @@ final class Watch {
             if(on)Files.deleteIfExists(OFF);
             else{Files.createDirectories(OFF.getParent());Files.writeString(OFF,"1");}
         }catch(Exception e){Live.LOG.warn("Cannot save watch setting",e);}
-        return note(on?"Auto on • 5 min":"Auto off");
+        return note(!on?"Auto off":confirmed?"Finish saved. Use /citadelceremony rewatch.":"Auto on • 5 min");
     }
     int note(String s){
         MinecraftClient.getInstance().player.sendMessage(Text.literal("Citadel • "+s),false);
@@ -113,7 +122,7 @@ final class Watch {
             note("Skipped. No travel.");
         }else if(remaining<0){
             clock.start=0;
-            note("Start missed. Stand still and use /citadelceremony to retry.");
+            note("Start missed. Stand still and use /citadelceremony rewatch to retry.");
         }else if(remaining<=3000&&still>=20&&!cancel){
             long start=clock.start;clock.start=0;return start;
         }

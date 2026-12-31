@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.17.21' }
-version = '2.2.0'
+version = '2.3.0'
 group = 'it.cov'
 repositories { mavenCentral() }
 dependencies {
@@ -13,6 +13,6 @@ sourceSets.main.java.srcDir '../src/main/java/it/cov/core'
 processResources { from('../live/src/main/resources') { include 'stage/**' } }
 // Use the same event detection and clock as the 1.21.4 build.
 tasks.named('compileJava') {
-    source fileTree('../live/src/main/java') { include '**/Times.java', '**/Premiere.java', '**/Watch.java' }
+    source fileTree('../live/src/main/java') { include '**/Times.java', '**/Premiere.java', '**/Watch.java', '**/Soundtrack.java' }
 }
 apply from: '../ceremony.gradle'

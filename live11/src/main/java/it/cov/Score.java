@@ -1,7 +1,5 @@
 package it.cov;
 
-import java.io.*;
-import java.nio.file.*;
 import javax.sound.sampled.*;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.sound.SoundCategory;
@@ -11,7 +9,6 @@ import net.minecraft.util.Formatting;
 
 /** Film and score have independent end times. Only the game listener is muted. */
 final class Score {
-    static final Path FILE=Path.of("config","cov3d","soundtrack.wav");
     private static Score active;
     private final MinecraftClient mc=MinecraftClient.getInstance();
     private final Object connection=mc.getNetworkHandler();
@@ -20,7 +17,7 @@ final class Score {
     private volatile float gain;
     private boolean credits;
     private Thread worker;
-    private net.minecraft.resource.Resource packTrack;
+    private Soundtrack track;
     boolean hasMusic(){return worker!=null&&!done;}
 
     static Score prepare(){
@@ -28,9 +25,8 @@ final class Score {
         var s=active=new Score();
         s.volume();
         s.mc.getSoundManager().setVolume(SoundCategory.MASTER,0);
-        s.packTrack=s.mc.getResourceManager().getResource(
-            net.minecraft.util.Identifier.of("covsheep","soundtrack.wav")).orElse(null);
-        if(Files.isRegularFile(FILE)||s.packTrack!=null){
+        s.track=Soundtrack.find();
+        if(s.track!=null){
             s.worker=new Thread(s::play,"Citadel soundtrack");
             s.worker.setDaemon(true);
             s.worker.start();
@@ -71,12 +67,8 @@ final class Score {
         return 1;
     }
     private void play(){
-        try(var raw=new BufferedInputStream(Files.isRegularFile(FILE)?Files.newInputStream(FILE):
-                packTrack.getInputStream());
-            var audio=AudioSystem.getAudioInputStream(raw)){
+        try(var audio=track.open()){
             var fmt=audio.getFormat();
-            if(fmt.getSampleSizeInBits()!=16||fmt.isBigEndian()||!AudioFormat.Encoding.PCM_SIGNED.equals(fmt.getEncoding()))
-                throw new IOException("Use a signed 16-bit PCM WAV file");
             try(var line=AudioSystem.getSourceDataLine(fmt)){
                 line.open(fmt,8192);
                 byte[] buf=new byte[4096];

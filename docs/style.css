@@ -41,3 +41,13 @@ body::before {
   opacity: .64;
   filter: blur(2px);
 }
+
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px }
+.music a:not(.button) { color: white; text-underline-offset: 4px }
+.music button { border: 0; cursor: pointer; font: 500 14px/1.6 system-ui, sans-serif }
+.music button:disabled { opacity: .7; cursor: wait }
+.music #status, .music small { display: block; font-size: 14px; color: #eee; overflow-wrap: anywhere }
+.music #status { margin: 10px 0 16px }
+.music ol { margin: 28px auto; text-align: left; padding-left: 24px }
+.music li + li { margin-top: 10px }
+.music code { font-size: .95em; overflow-wrap: anywhere }

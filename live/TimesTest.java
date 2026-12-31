@@ -36,6 +36,13 @@ public class TimesTest {
             require(!p.manual(603000));
             require(p.start==615000&&!p.request(900000));
         }
+        // A saved finish survives reconnects and leaves only manual playback.
+        p.reset(900000,true);
+        require(p.complete && !p.armed && p.start==0);
+        require(!p.request(901000) && !p.request(1200000));
+        require(p.manual(1200001) && p.start==1215001);
+        p.reset(1500000,true);
+        require(p.start==0 && !p.request(1800000) && p.manual(1800000));
         p.reset(599500);require(!p.manual(599600));require(p.request(600500));p.result("Sheepflub6");require(p.start==0);
     }
 }

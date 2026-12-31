@@ -6,7 +6,11 @@ final class Premiere {
     boolean armed,complete;
     long next,slot,start;
     void reset(long now){
-        armed=complete=false;
+        reset(now,false);
+    }
+    void reset(long now,boolean confirmed){
+        armed=false;
+        complete=confirmed;
         slot=start=0;
         next=now+1000;
     }

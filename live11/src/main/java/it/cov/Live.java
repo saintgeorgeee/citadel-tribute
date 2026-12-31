@@ -39,7 +39,10 @@ public final class Live implements ClientModInitializer {
     public void onInitializeClient(){
         var watch=new Watch();
         ClientCommandRegistrationCallback.EVENT.register((d,r)->{
-            d.register(literal("citadelceremony").executes(c->watch.ceremony()));
+            d.register(literal("citadelceremony")
+            .executes(c->watch.note("Use /citadelceremony music or /citadelceremony rewatch."))
+            .then(literal("music").executes(c->watch.note(Soundtrack.status())))
+            .then(literal("rewatch").executes(c->watch.ceremony())));
             d.register(literal("cov3d")
             .then(literal("stopmusic").executes(c->Score.stop()))
             .then(literal("on").executes(c->watch.toggle(true)))

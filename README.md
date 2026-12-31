@@ -12,7 +12,7 @@ Put the JAR in your `mods` folder alongside Fabric API. Launch Minecraft with Fa
 
 **Already online?** The mod checks the leaderboard every five minutes. When it detects the first finish, a 15-second countdown starts. Get out of your boat and stand still to join.
 
-**Joined after the finish?** Wait for confirmation in chat, then type `/citadelceremony` when you’re ready.
+**Joined after the finish?** Once the mod confirms a finish, it saves it for this Minecraft instance and stops checking, even after a restart. Use `/citadelceremony rewatch` when you’re ready. Rewatch includes travel.
 
 ## Before you race
 
@@ -22,6 +22,10 @@ Put the JAR in your `mods` folder alongside Fabric API. Launch Minecraft with Fa
 - Hold **Esc for 3 seconds** to leave. If you’re still in Spectator, move to safe ground before switching back to Adventure.
 - Use `/cov3d off` to disable automatic checks and `/cov3d on` to turn them back on.
 
-Music is optional and isn’t included. Use `/cov3d stopmusic` to stop playback.
+## Music
+
+Music is optional and isn’t included. [Make a resource pack from your own MP3](https://saintgeorgeee.github.io/citadel-ceremony/music.html) and enable the ZIP in Minecraft. Conversion happens in your browser.
+
+Use `/citadelceremony music` to check the active source and `/cov3d stopmusic` to stop playback. A local `config/cov3d/soundtrack.wav` takes priority over resource packs.
 
 [Build from source](BUILDING.md) · [MIT license](LICENSE) for code only

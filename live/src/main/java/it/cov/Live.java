@@ -51,7 +51,7 @@ public final class Live implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc->{
             Score.tick(mc);
             long start=watch.tick(mc);
-            if(start==0||mc.player==null||mc.currentScreen!=null)return;
+            if(start==0||mc.player==null||!Watch.canJoin(mc))return;
             if(mc.player.hasVehicle()||!mc.player.isAlive()||mc.player.hurtTime>0){
                 mc.player.sendMessage(Text.literal("Citadel • Stop somewhere safe and leave your vehicle first."),true);
                 return;

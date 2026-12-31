@@ -4,6 +4,11 @@ import java.nio.file.*;
 import java.util.Locale;
 import static org.lwjgl.glfw.GLFW.*;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.GameMenuScreen;
+import net.minecraft.client.gui.screen.option.GameOptionsScreen;
+import net.minecraft.client.gui.screen.option.OptionsScreen;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.text.Text;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 
@@ -22,22 +27,37 @@ final class Watch {
         var server=mc.getCurrentServerEntry();
         return server!=null&&server.address.toLowerCase(Locale.ROOT).matches("(?:mc[.])?boatlabs[.]net(?::25565)?");
     }
+    static boolean menu(Screen screen){
+        return screen instanceof GameMenuScreen || screen instanceof OptionsScreen ||
+            screen instanceof GameOptionsScreen;
+    }
+    static boolean canJoin(MinecraftClient mc){
+        return mc.isWindowFocused() && (mc.currentScreen==null || menu(mc.currentScreen));
+    }
     void countdown(net.minecraft.client.gui.DrawContext ctx){
         var mc=MinecraftClient.getInstance();
         long now=System.currentTimeMillis(),left=clock.start-now;
-        if(left<=0||mc.currentScreen!=null||mc.player==null||connection!=mc.getNetworkHandler())return;
+        if(left<=0||mc.player==null||connection!=mc.getNetworkHandler())return;
         var font=mc.textRenderer;
         String title="Citadel Completion Ceremony";
-        String cue="Stay still to join";
+        long seconds=(left+999)/1000;
+        String cue="Stay still to join · "+seconds+"s";
         int x=ctx.getScaledWindowWidth()/2,y=Math.max(4,ctx.getScaledWindowHeight()/5-16);
-        int half=font.getWidth(title)/2+11;
-        ctx.fill(x-half,y,x+half,y+34,0xb0000000);
+        int half=Math.max(font.getWidth(title),font.getWidth(cue))/2+11;
+        ctx.fill(x-half,y,x+half,y+34,0xf2000000);
         ctx.drawCenteredTextWithShadow(font,title,x,y+7,0xffffffff);
         ctx.drawCenteredTextWithShadow(font,cue,x,y+19,0xffffffff);
         if(held!=0)ctx.fill(x-half,y+33,x-half+(int)Math.clamp((now-held)*2*half/3000,0,2*half),y+34,0xffffffff);
     }
     Watch(){
-        net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((ctx,delta)->countdown(ctx));
+        net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((ctx,delta)->{
+            if(MinecraftClient.getInstance().currentScreen==null)countdown(ctx);
+        });
+        ScreenEvents.AFTER_INIT.register((client,screen,width,height)->{
+            if(menu(screen))ScreenEvents.afterRender(screen).register((current,ctx,x,y,delta)->{
+                if(client.currentScreen==current)countdown(ctx);
+            });
+        });
         ClientReceiveMessageEvents.ALLOW_GAME.register((message,overlay)->{
             var mc=MinecraftClient.getInstance();
             if(overlay||!on||connection==null||connection!=mc.getNetworkHandler()||!boatLabs(mc)||
@@ -107,11 +127,12 @@ final class Watch {
         if(clock.start==0)return 0;
         var p=mc.player;
         long remaining=clock.start-now;
-        if(mc.currentScreen!=null||!mc.isWindowFocused()||!p.isAlive()||p.hasVehicle()||
+        boolean eligible=canJoin(mc);
+        if(!eligible||!p.isAlive()||p.hasVehicle()||
             (!p.isOnGround()&&!p.isSpectator())||p.hurtTime>0||p.getVelocity().horizontalLengthSquared()>.0001||p.isUsingItem())still=0;
         else still++;
         long window=mc.getWindow().getHandle();
-        boolean cancel=mc.currentScreen==null&&mc.isWindowFocused()&&
+        boolean cancel=eligible&&
             (glfwGetKey(window,GLFW_KEY_DELETE)==GLFW_PRESS||glfwGetKey(window,GLFW_KEY_BACKSPACE)==GLFW_PRESS);
         if(!cancel)held=0;
         else if(held==0)held=now;

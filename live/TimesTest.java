@@ -8,7 +8,39 @@ public class TimesTest {
         if(!java.util.Objects.equals(t.accept(" 七1 七丅 | "+row+" §l§o||§r Sheepflub6 [id]"),expected))throw new AssertionError(row);
     }
     static void require(boolean condition){if(!condition)throw new AssertionError();}
+    static String leaderboard(String first){
+        Times parser=new Times();
+        parser.accept("--- SaintGeorgee times for CitadelOfVoid ---");
+        parser.accept("Time frame: [Lifetime]\nShow: [Everyone's times], Sort by: [Fastest]\nYour position: 19 with 1 checkpoints in 55.761");
+        return parser.accept(first);
+    }
+    static void synchronizedFinish(){
+        String partial=leaderboard(" 七1 七丅 | 93C(1:38:57.970) §l§o||§r Sheepflub6");
+        String finish=leaderboard(" 七1 七丅 | 1:58:02.945'七丄 §l§o||§r Sheepflub6 [id]");
+        require("".equals(partial) && "Sheepflub6".equals(finish));
+        long slot=1_800_000L;
+        for(int lag=0;lag<2000;lag++){
+            Premiere client=new Premiere();
+            long join=slot-120000+lag;
+            client.reset(join);
+            require(client.request(join+1000));
+            client.result(partial);
+            require(!client.complete && client.start==0 && !client.request(slot-1));
+            require(client.request(slot+lag));
+            client.result(finish);
+            require(client.start==slot+15000 && !client.request(slot+Premiere.PERIOD));
+        }
+        // Missing the shared window must not launch a separate automatic showing.
+        Premiere late=new Premiere();
+        late.reset(slot-120000);
+        require(late.request(slot-119000));
+        late.result(partial);
+        require(late.request(slot+2000));
+        late.result(finish);
+        require(late.complete && late.start==0 && late.manual(slot+4000));
+    }
     public static void main(String[] args){
+        synchronizedFinish();
         check("CitadelOfVoid","93C(1:38:57.970)","");
         check("CitadelOfVoidFloor08","1:38:57.970",null);
         check("SteepleOfCheeseBurger","9:58.655'七丄",null);

@@ -26,17 +26,15 @@ final class Watch {
         var mc=MinecraftClient.getInstance();
         long now=System.currentTimeMillis(),left=clock.start-now;
         if(left<=0||mc.currentScreen!=null||mc.player==null||connection!=mc.getNetworkHandler())return;
-        int x=ctx.getScaledWindowWidth()/2,y=Math.max(4,ctx.getScaledWindowHeight()/5-26);
         var font=mc.textRenderer;
-        long seconds=(left+999)/1000;
-        String cue=still>=20?"Stay still":"Stand still on foot";
-        ctx.fill(x-149,y,x+149,y+60,0xd0100c1a);
-        ctx.drawCenteredTextWithShadow(font,seconds+(seconds==1?" second":" seconds")+" before the greatest \"event\" you'll ever see",x,y+6,0xffffffff);
-        ctx.drawCenteredTextWithShadow(font,cue+" to join",x,y+20,0xffd7baff);
-        ctx.drawCenteredTextWithShadow(font,"You'll travel in Spectator and land in Adventure.",x,y+32,0xffded8e8);
-        String skip=held==0?"Hold Del for 3s to leave":"Keep holding Del to leave";
-        ctx.drawCenteredTextWithShadow(font,skip,x,y+46,0xffb7accc);
-        if(held!=0)ctx.fill(x-149,y+58,x-149+(int)Math.clamp((now-held)*298/3000,0,298),y+60,0xffd7baff);
+        String title="Citadel Completion Ceremony";
+        String cue="Stay still to join";
+        int x=ctx.getScaledWindowWidth()/2,y=Math.max(4,ctx.getScaledWindowHeight()/5-16);
+        int half=font.getWidth(title)/2+11;
+        ctx.fill(x-half,y,x+half,y+34,0xb0000000);
+        ctx.drawCenteredTextWithShadow(font,title,x,y+7,0xffffffff);
+        ctx.drawCenteredTextWithShadow(font,cue,x,y+19,0xffffffff);
+        if(held!=0)ctx.fill(x-half,y+33,x-half+(int)Math.clamp((now-held)*2*half/3000,0,2*half),y+34,0xffffffff);
     }
     Watch(){
         net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((ctx,delta)->countdown(ctx));

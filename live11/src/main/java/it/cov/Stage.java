@@ -5,6 +5,7 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import java.util.*;
+import it.cov.core.Crowd.Spot;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.*;
 import net.minecraft.client.MinecraftClient;
@@ -92,27 +93,16 @@ final class Stage implements BlockRenderView,AutoCloseable {
         }
     }
     // Fill open cells of the ice star when the recorded positions run out.
-    void extraSeats(it.cov.core.Show show,List<String> names){
-        if(names.size()<=75)return;
-        var spots=new ArrayList<BlockPos>();
+    List<Spot> iceSpots(){
+        var spots=new ArrayList<Spot>();
         for(int x=-23;x<=23;x++)for(int z=-14;z<=22;z++){
             var p=new BlockPos(X+x,-62,Z+z);
             var b=getBlockState(p);
             if((b.isOf(Blocks.BLUE_ICE)||b.isOf(Blocks.PACKED_ICE)||b.isOf(Blocks.ICE))
                 &&getBlockState(p.up()).getCollisionShape(this,p.up()).isEmpty()
-                &&getBlockState(p.up(2)).getCollisionShape(this,p.up(2)).isEmpty())spots.add(p);
+                &&getBlockState(p.up(2)).getCollisionShape(this,p.up(2)).isEmpty())spots.add(new Spot(x+.5,z+.5));
         }
-        var rng=new java.util.Random(4257);
-        Collections.shuffle(spots,rng);
-        int n=75;
-        for(var p:spots){
-            if(n>=names.size())break;
-            double x=p.getX()-X+.5,z=p.getZ()-Z+.5;
-            if(show.guests.stream().anyMatch(g->Math.hypot(g.x()-x,g.z()-z)<.98))continue;
-            double delay=rng.nextDouble()*.39;
-            show.guests.add(new Guest(names.get(n++),x,-61,z,135.87+rng.nextDouble()*3.25,
-                show.guests.get(0).bow()+.39+.033*Math.hypot(x,z+14)+delay,rng.nextDouble()*24-12,rng.nextDouble()*8-4));
-        }
+        return spots;
     }
     // Optimizers cull vanilla sign lettering from the server camera.
     // Keep the board model blank and position its lettering in the stage view.

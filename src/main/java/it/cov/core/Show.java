@@ -26,10 +26,10 @@ public final class Show {
         this(dir,1);
     }
     public Show(Path dir,int strength) throws IOException {
-        this(dir,strength,List.of());
+        this(dir,strength,List.of(),List.of());
     }
     /** Snapshot of connected participants, in seat assignment order. Studio has no remote players. */
-    public Show(Path dir,int strength,Collection<String> participants) throws IOException {
+    public Show(Path dir,int strength,Collection<String> participants,Collection<Crowd.Spot> ice) throws IOException {
         takes=new Takes(dir,strength);
         Path folder=dir.resolve("cameras");
         if(Files.isDirectory(folder))try(var files=Files.list(folder)){
@@ -58,8 +58,9 @@ public final class Show {
             if(name==null||!name.matches("[a-zA-Z0-9_]{1,16}"))throw new IOException("Nome giocatore non valido");
             if(cast.add(name))crowd.add(name);
         }
-        int count=crowd.size();
-        if(count>75)throw new IOException("Posti sulla stella insufficienti: "+count+" su 75");
+        crowd.sort(String.CASE_INSENSITIVE_ORDER);
+        var layout=Crowd.layout(ice,crowd.size());
+        int count=layout.size();
         double bowCue=141.65;
         // The recorded head dip is the cue for the guests, even after a timing change.
         for(double t=139;t<151;t+=.025){
@@ -79,13 +80,19 @@ public final class Show {
         for(int i=0;i<10+count;i++){
             boolean vip=i<10;
             if(vip&&i>=vips.size())continue;
-            var seat=Arrays.stream(seats.get(i+1).split(",")).mapToDouble(Double::parseDouble).toArray();
+            // Keep the recorded gestures and timing, cycling them for large TAB lists.
+            int row=vip?i:10+(i-10)%(seats.size()-11);
+            var seat=Arrays.stream(seats.get(row+1).split(",")).mapToDouble(Double::parseDouble).toArray();
             double x=seat[0],z=seat[1],delay=seat[4];
+            if(!vip){
+                var spot=layout.get(i-10);
+                x=spot.x();z=spot.z();
+            }
             boolean lead=i<2;
             int slot=vip?i-2:extras+i-10;
             double start=lead?133.74+.19*i:135.87+3.25*(order.get(slot)+.9*delay)/order.size();
             double bow=lead?bowCue:bowCue+.39+.033*hypot(x,z+14)+delay;
-            guests.add(new Guest(vip?vips.get(i):crowd.get(i-10),x,seat[5],z,start,bow,seat[2],seat[3]));
+            guests.add(new Guest(vip?vips.get(i):crowd.get(i-10),x,vip?seat[5]:-61,z,start,bow,seat[2],seat[3]));
         }
     }
     public static double ease(double a,double b,double t){

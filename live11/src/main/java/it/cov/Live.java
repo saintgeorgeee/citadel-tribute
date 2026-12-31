@@ -125,7 +125,8 @@ public final class Live implements ClientModInitializer {
                 fixed.addAll(Arrays.asList(props.getProperty("vip").split(",")));
                 var names=client.getNetworkHandler().getListedPlayerListEntries().stream().map(e->e.getProfile().name())
                     .filter(n->!fixed.contains(n)&&n.matches("[a-zA-Z0-9_]{1,16}")).sorted(String.CASE_INSENSITIVE_ORDER).toList();
-                show=new Show(dir,1,names.subList(0,Math.min(75,names.size())));stage.extraSeats(show,names);show.cameraFilter=1;
+                show=new Show(dir,1,names,stage.iceSpots());
+                show.cameraFilter=1;
                 cast=new Cast(show);
                 score=Score.prepare();
                 travel=new Travel(show);

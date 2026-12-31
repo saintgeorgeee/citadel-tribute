@@ -83,7 +83,7 @@ public final class Live implements ClientModInitializer {
         Film(MinecraftClient mc,long start){
             super(Text.literal("Citadel of Void"));
             world=mc.world;hp=mc.player.getHealth();
-            scheduled=System.nanoTime()+(start-Premiere.now())*1000000;
+            scheduled=System.nanoTime()+(start-System.currentTimeMillis())*1000000;
         }
         public boolean shouldPause(){return false;}
         int exitKey=-1;

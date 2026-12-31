@@ -144,7 +144,6 @@ public final class Live implements ClientModInitializer {
             if(failed||ended||client.world!=world||client.player==null||(client.player.hasVehicle()&&(travel==null||!travel.transferBoat()))||!client.player.isAlive()||client.player.hurtTime>0||client.player.getHealth()<hp){close();return;}
             if(!client.isWindowFocused())exitKey=-1;
             if(exitKey!=-1&&System.nanoTime()-pressedAt>=HOLD){close();return;}
-            if(travel!=null&&epoch!=0&&System.nanoTime()<epoch&&!client.isWindowFocused()){close();return;}
             if(travel!=null&&epoch!=0)travel.tick((System.nanoTime()-epoch)*1e-9);
         }
         public void removed(){

@@ -32,7 +32,7 @@ final class Watch {
             screen instanceof GameOptionsScreen;
     }
     static boolean canJoin(MinecraftClient mc){
-        return mc.isWindowFocused() && (mc.currentScreen==null || menu(mc.currentScreen));
+        return mc.currentScreen==null || menu(mc.currentScreen);
     }
     void countdown(net.minecraft.client.gui.DrawContext ctx){
         var mc=MinecraftClient.getInstance();
@@ -162,7 +162,7 @@ final class Watch {
             (!p.isOnGround()&&!p.isSpectator())||p.hurtTime>0||p.getVelocity().horizontalLengthSquared()>.0001||p.isUsingItem())still=0;
         else still++;
         long window=mc.getWindow().getHandle();
-        boolean cancel=eligible&&
+        boolean cancel=eligible&&mc.isWindowFocused()&&
             (glfwGetKey(window,GLFW_KEY_DELETE)==GLFW_PRESS||glfwGetKey(window,GLFW_KEY_BACKSPACE)==GLFW_PRESS);
         if(!cancel)held=0;
         else if(held==0)held=now;

@@ -17,6 +17,11 @@ import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.Registries;
 import net.minecraft.state.property.Property;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
+import net.minecraft.util.DyeColor;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonParseException;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.*;
 import net.minecraft.world.*;
@@ -56,6 +61,23 @@ final class Stage implements BlockRenderView,AutoCloseable {
     public int getColor(BlockPos p,ColorResolver c){return 0x8db668;}
     static String text(DataInputStream s)throws IOException{return new String(s.readNBytes(s.readInt()),java.nio.charset.StandardCharsets.UTF_8);}
     static <T extends Comparable<T>> BlockState apply(BlockState s,Property<T> p,String v){return s.with(p,p.parse(v).orElseThrow());}
+    // The stage stores 1.21.4 JSON components, including quoted strings and styled runs.
+    static SignText readSide(DataInputStream in)throws IOException{
+        var color=DyeColor.byId(text(in),DyeColor.BLACK);
+        var side=new SignText().withColor(color).withGlowing(in.readInt()!=0);
+        for(int line=0;line<4;line++){
+            String raw=text(in);
+            Text value;
+            try{
+                value=TextCodecs.CODEC.parse(JsonOps.INSTANCE,JsonParser.parseString(raw))
+                    .result().orElseGet(()->Text.literal(raw));
+            }catch(JsonParseException invalid){
+                value=Text.literal(raw);
+            }
+            side=side.withMessage(line,value);
+        }
+        return side;
+    }
     void load()throws IOException{
         try(var in=new DataInputStream(new BufferedInputStream(Stage.class.getResourceAsStream("/stage/map.bin")))){
             for(int n=in.readInt();n>0;n--){
@@ -76,19 +98,8 @@ final class Stage implements BlockRenderView,AutoCloseable {
             }
             for(int n=in.readInt();n>0;n--){
                 var p=new BlockPos(in.readInt(),in.readInt(),in.readInt());
-                var sign=(SignBlockEntity)((BlockEntityProvider)getBlockState(p).getBlock()).createBlockEntity(p,getBlockState(p));
-                var tag=new net.minecraft.nbt.NbtCompound();
-                for(String side:List.of("front_text","back_text")){
-                    var value=new net.minecraft.nbt.NbtCompound();
-                    value.putString("color",text(in));value.putBoolean("has_glowing_text",in.readInt()!=0);
-                    var messages=new net.minecraft.nbt.NbtList();
-                    for(int j=0;j<4;j++)messages.add(net.minecraft.nbt.NbtString.of(text(in)));
-                    value.put("messages",messages);
-                    tag.put(side,value);
-                }
-                sign.read(net.minecraft.storage.NbtReadView.create(net.minecraft.util.ErrorReporter.EMPTY,mc.world.getRegistryManager(),tag));
                 var blank=(SignBlockEntity)((BlockEntityProvider)getBlockState(p).getBlock()).createBlockEntity(p,getBlockState(p));
-                signs.add(new Board(blank,sign.getFrontText(),sign.getBackText()));
+                signs.add(new Board(blank,readSide(in),readSide(in)));
             }
         }
     }

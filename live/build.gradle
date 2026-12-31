@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.10.5' }
-version = '2.3.3'
+version = '2.3.4'
 group = 'it.cov'
 repositories { mavenCentral() }
 dependencies {

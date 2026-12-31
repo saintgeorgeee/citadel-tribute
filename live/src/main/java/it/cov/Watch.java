@@ -41,6 +41,10 @@ final class Watch {
         var font=mc.textRenderer;
         String title="Citadel Completion Ceremony";
         long seconds=(left+999)/1000;
+        if(mc.player.getVehicle() instanceof net.minecraft.entity.vehicle.AbstractBoatEntity){
+            boatCountdown(ctx,seconds);
+            return;
+        }
         String cue="Stay still to join · "+seconds+"s";
         int x=ctx.getScaledWindowWidth()/2,y=Math.max(4,ctx.getScaledWindowHeight()/5-16);
         int half=Math.max(font.getWidth(title),font.getWidth(cue))/2+11;
@@ -48,6 +52,30 @@ final class Watch {
         ctx.drawCenteredTextWithShadow(font,title,x,y+7,0xffffffff);
         ctx.drawCenteredTextWithShadow(font,cue,x,y+19,0xffffffff);
         if(held!=0)ctx.fill(x-half,y+33,x-half+(int)Math.clamp((now-held)*2*half/3000,0,2*half),y+34,0xffffffff);
+    }
+    private static void boatCountdown(net.minecraft.client.gui.DrawContext ctx,long seconds){
+        var font=MinecraftClient.getInstance().textRenderer;
+        var action=Text.literal("DISMOUNT BOAT").formatted(net.minecraft.util.Formatting.BOLD);
+        String middle="TO PARTICIPATE IN THE";
+        String event="CITADEL COMPLETION CEREMONY";
+        int width=ctx.getScaledWindowWidth(),height=ctx.getScaledWindowHeight();
+        int widest=Math.max(2*font.getWidth(action),Math.max(font.getWidth(middle),font.getWidth(event)));
+        float scale=Math.min(1.6f,Math.min((width-36f)/widest,height/140f));
+        int x=width/2,half=(int)Math.ceil(widest*scale/2)+14;
+        int y=Math.max(6,height/5-(int)(22*scale));
+        int detail=y+10+(int)Math.ceil(23*scale);
+        int timer=detail+(int)Math.ceil(25*scale);
+        ctx.fill(x-half,y,x+half,timer+17,0xff000000);
+        Live.beginNotice(ctx,x,y+10,2*scale);
+        try{
+            ctx.drawCenteredTextWithShadow(font,action,0,0,0xffff2626);
+        }finally{Live.endNotice(ctx);}
+        Live.beginNotice(ctx,x,detail,scale);
+        try{
+            ctx.drawCenteredTextWithShadow(font,middle,0,0,0xffff4545);
+            ctx.drawCenteredTextWithShadow(font,event,0,11,0xffff4545);
+        }finally{Live.endNotice(ctx);}
+        ctx.drawCenteredTextWithShadow(font,seconds+"s",x,timer,0xffffffff);
     }
     Watch(){
         net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((ctx,delta)->{

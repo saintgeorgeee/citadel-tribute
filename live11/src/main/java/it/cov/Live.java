@@ -59,6 +59,11 @@ public final class Live implements ClientModInitializer {
             mc.setScreen(new Film(mc,start));
         });
     }
+    static void beginNotice(DrawContext ctx,int x,int y,float scale){
+        var m=ctx.getMatrices();
+        m.pushMatrix();m.translate(x,y);m.scale(scale,scale);
+    }
+    static void endNotice(DrawContext ctx){ctx.getMatrices().popMatrix();}
     static class Eye extends Camera{
         void move(Show.View v){setPos(v.x(),v.y(),v.z());setRotation(v.yaw(),v.pitch());}
     }

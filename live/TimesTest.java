@@ -18,6 +18,20 @@ public class TimesTest {
         return client.request(now,0,now);
     }
     static void worldClock(){
+        // Replay the two samples around 23:30 and check the legacy deadline.
+        Premiere sample=new Premiere();
+        sample.reset(100000);
+        require(sample.request(101000,2418188207L,1798756188000L));
+        sample.result("",101100);
+        require(!sample.request(112939,2418188446L,1798756199939L));
+        require(sample.request(112994,2418188447L,1798756199994L));
+        sample.result("Sheepflub6",113250);
+        require(sample.start==127994);
+        Premiere young=new Premiere();
+        young.reset(1000);
+        require(young.request(2000,2400,0));
+        young.result("",2100);
+        require(young.request(4350,2447,0));
         // Different local epochs, different computer times, same absolute world ticks.
         for(int join:new int[]{6200,8751,11900}){
             long origin=join*137L,wall=1700000000000L+join*9137L;
@@ -25,7 +39,7 @@ public class TimesTest {
             c.reset(origin);
             for(int age=join;age<=18010;age++){
                 long now=origin+(age-join)*50L;
-                boolean poll=c.request(now,age,wall+(age<13000?0:9000000));
+                boolean poll=c.request(now,age+2447,wall+(age<13000?0:9000000));
                 require(poll==(age==join+20||age==12000||age==18000));
                 if(!poll)continue;
                 if(age<18000)c.result("",now+100);
@@ -37,24 +51,24 @@ public class TimesTest {
         }
         Premiere c=new Premiere();
         c.reset(50000);
-        require(c.request(51000,11900,10));c.result("",51050);
-        require(c.request(56150,12003,500000));
-        require(!c.request(56200,11999,2));
-        require(!c.request(56250,12000,3));
-        require(c.request(61150,12103,4));
+        require(c.request(51000,14347,10));c.result("",51050);
+        require(c.request(56150,14450,500000));
+        require(!c.request(56200,14446,2));
+        require(!c.request(56250,14447,3));
+        require(c.request(61150,14550,4));
         c.result("Sheepflub6",62000);
         require(c.start==71000);
-        require(!c.request(63000,100,5)&&c.start==71000);
+        require(!c.request(63000,2547,5)&&c.start==71000);
         c.reset(70000);
-        require(c.request(71000,24001,10000));c.result("",71100);
-        require(!c.request(72000,300,11000));
-        require(c.request(357000,6000,296000));
+        require(c.request(71000,26448,10000));c.result("",71100);
+        require(!c.request(72000,2747,11000));
+        require(c.request(357000,8447,296000));
         c.result("",357010);
-        require(!c.request(367000,6000,306000));
-        require(c.request(661000,6000,600000));
+        require(!c.request(367000,8447,306000));
+        require(c.request(661000,8447,600000));
         c.result("",661010);
-        require(!c.request(661100,18001,600100));
-        require(c.request(961050,24000,900050));
+        require(!c.request(661100,20448,600100));
+        require(c.request(961050,26447,900050));
     }
     static void synchronizedFinish(){
         String partial=leaderboard(" 七1 七丅 | 93C(1:38:57.970) §l§o||§r Sheepflub6");

@@ -3,6 +3,9 @@ package it.cov;
 // Only an observed transition from checkpoints to a finish can start automatic travel.
 final class Premiere {
     static final long TICKS=6000, TICK_MS=50, PERIOD=TICKS*TICK_MS, LEAD=15_000;
+    // BoatLabs world age at the observed 23:30 legacy poll was 2,418,188,447.
+    // Only the world clock needs this offset. The wall fallback already aligns.
+    static final long OFFSET=2447;
     // Leave at least four seconds for a three-second opt-out before automatic loading.
     static final long RETRY=5000, LAST_SYNC=LEAD-7000;
     // Convert a shared boundary to a local monotonic deadline once. A later
@@ -34,8 +37,8 @@ final class Premiere {
         if(age!=previous)advancedAt=now;
         previousTick=age;
         boolean world=age>0 && now-advancedAt<10000;
-        long phase=world ? age*TICK_MS : wall;
-        long boundary=phase-phase%PERIOD;
+        long phase=world ? (age-OFFSET)*TICK_MS : wall;
+        long boundary=Math.floorDiv(phase,PERIOD)*PERIOD;
         long elapsed=phase-boundary;
         if(initial && now<next)return false;
         // Rebase on world resets and clock-source changes. Never replay a

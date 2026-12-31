@@ -36,7 +36,7 @@ final class Watch {
     }
     void countdown(net.minecraft.client.gui.DrawContext ctx){
         var mc=MinecraftClient.getInstance();
-        long now=System.currentTimeMillis(),left=clock.start-now;
+        long now=Premiere.now(),left=clock.start-now;
         if(left<=0||mc.player==null||connection!=mc.getNetworkHandler())return;
         var font=mc.textRenderer;
         String title="Citadel Completion Tribute";
@@ -89,7 +89,7 @@ final class Watch {
         ClientReceiveMessageEvents.ALLOW_GAME.register((message,overlay)->{
             var mc=MinecraftClient.getInstance();
             if(overlay||!on||connection==null||connection!=mc.getNetworkHandler()||!boatLabs(mc)||
-                System.currentTimeMillis()>=deadline)return true;
+                Premiere.now()>=deadline)return true;
             String s=message.getString();
             if(table&&Times.footer(s)){
                 table=false;deadline=0;parser.step=0;
@@ -101,7 +101,7 @@ final class Watch {
             if(!table&&parser.step==0&&hit==null)return true;
             table=true;
             if(hit!=null&&!clock.complete){
-                clock.result(hit,System.currentTimeMillis());
+                clock.result(hit,Premiere.now());
                 if(clock.complete){
                     confirmed=true;
                     try{
@@ -119,7 +119,7 @@ final class Watch {
     }
     void reset(){
         still=0;deadline=held=0;
-        clock.reset(System.currentTimeMillis(),confirmed);
+        clock.reset(Premiere.now(),confirmed);
     }
     int ceremony(){
         var mc=MinecraftClient.getInstance();
@@ -127,7 +127,7 @@ final class Watch {
             return note("Join BoatLabs to watch the tribute.");
         if(!on)return note("Checks are disabled. Use /cov3d on first.");
         if(!clock.complete)return note("Waiting for a confirmed Citadel of Void finish.");
-        if(!clock.manual(System.currentTimeMillis()))return note("Countdown already in progress.");
+        if(!clock.manual(Premiere.now()))return note("Countdown already in progress.");
         still=0;held=0;
         return note("Starting in 15s. Stand still on foot. Hold Del for 3s to cancel travel.");
     }
@@ -147,8 +147,9 @@ final class Watch {
         var net=mc.getNetworkHandler();
         if(connection!=net){connection=net;reset();}
         if(!on||net==null||mc.player==null||!boatLabs(mc))return 0;
-        long now=System.currentTimeMillis();
-        if(clock.request(now)){
+        long now=Premiere.now();
+        long age=mc.world==null ? 0 : mc.world.getLevelProperties().getTime();
+        if(clock.request(now,age,System.currentTimeMillis())){
             // Preserve a partially received table on retry. A fresh header restarts parsing.
             if(now>=deadline){table=false;parser.step=0;}
             deadline=now+8000;

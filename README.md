@@ -10,7 +10,7 @@ Put the JAR in your `mods` folder alongside Fabric API. Launch Minecraft with Fa
 
 ## How to join
 
-**Already online?** The mod checks the leaderboard every five minutes and retries once after five seconds if no valid result arrives. When it detects the first finish, a 15-second countdown starts. Get out of your boat and stand still to join. The tribute can start in the background, including from the pause menu and vanilla settings. Use `/cov3d off` before switching apps if you want to skip automatic travel.
+**Already online?** The mod checks on join and every 6,000 world ticks (about five minutes). It retries once after five seconds if there’s no valid reply. Clients that see checkpoints turn into a finish aim for the same start, 15 seconds after the check boundary. Get out of your boat and stand still to join. The tribute can start in the background, including from the pause menu and vanilla settings. Use `/cov3d off` before switching apps if you want to skip automatic travel.
 
 **Joined after the finish?** Once the mod confirms a finish, it saves it for this Minecraft instance and stops checking, even after a restart. Use `/citadelceremony rewatch` when you’re ready. Rewatch includes travel.
 

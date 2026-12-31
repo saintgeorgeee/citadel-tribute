@@ -37,7 +37,7 @@ body::before {
   position: fixed;
   inset: -7% -2% -2%;
   z-index: -1;
-  background: url("citadel.png") 56% 55% / cover no-repeat;
+  background: url("citadel.png?v=8") 56% 55% / cover no-repeat;
   opacity: .44;
-  filter: blur(4px);
+  filter: blur(3px);
 }

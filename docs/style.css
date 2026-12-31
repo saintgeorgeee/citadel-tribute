@@ -9,6 +9,7 @@ body {
   text-align: center;
 }
 main { width: min(540px, 100% - 40px); padding: 48px 0 }
+h1 { margin: 0 0 32px; font-size: clamp(26px, 4vw, 34px); font-weight: 600; line-height: 1.2; letter-spacing: -.035em; text-wrap: balance }
 p { margin: 0 0 22px; text-wrap: balance }
 .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 36px }
 .button {

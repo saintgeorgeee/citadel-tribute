@@ -38,6 +38,6 @@ body::before {
   inset: -10% -3% -3%;
   z-index: -1;
   background: url("citadel.png?v=8") 56% 55% / cover no-repeat;
-  opacity: .44;
-  filter: blur(3px);
+  opacity: .64;
+  filter: blur(2px);
 }

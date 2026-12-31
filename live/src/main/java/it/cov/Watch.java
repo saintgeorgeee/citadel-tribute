@@ -1,0 +1,111 @@
+package it.cov;
+
+import java.nio.file.*;
+import java.util.Locale;
+import static org.lwjgl.glfw.GLFW.*;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.text.Text;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+
+final class Watch {
+    static final Path OFF=Path.of("config","cov3d.disabled");
+    final Times parser=new Times();
+    final Premiere clock=new Premiere();
+    boolean on=!Files.exists(OFF),table;
+    long held;
+    long deadline;
+    Object connection;
+    int still;
+    static boolean boatLabs(MinecraftClient mc){
+        var server=mc.getCurrentServerEntry();
+        return server!=null&&server.address.toLowerCase(Locale.ROOT).matches("(?:mc[.])?boatlabs[.]net(?::25565)?");
+    }
+    void countdown(net.minecraft.client.gui.DrawContext ctx){
+        var mc=MinecraftClient.getInstance();
+        long now=System.currentTimeMillis(),left=clock.start-now;
+        if(left<=0||mc.currentScreen!=null||mc.player==null||connection!=mc.getNetworkHandler())return;
+        int x=ctx.getScaledWindowWidth()/2,y=Math.max(4,ctx.getScaledWindowHeight()/5-26);
+        var font=mc.textRenderer;
+        long seconds=(left+999)/1000;
+        String cue=still>=20?"Stay still":"Stand still on foot";
+        ctx.fill(x-149,y,x+149,y+60,0xd0100c1a);
+        ctx.drawCenteredTextWithShadow(font,seconds+(seconds==1?" second":" seconds")+" before the greatest \"event\" you'll ever see",x,y+6,0xffffffff);
+        ctx.drawCenteredTextWithShadow(font,cue+" to join",x,y+20,0xffd7baff);
+        ctx.drawCenteredTextWithShadow(font,"You'll travel in Spectator and land in Adventure.",x,y+32,0xffded8e8);
+        String skip=held==0?"Hold Del for 3s to leave":"Keep holding Del to leave";
+        ctx.drawCenteredTextWithShadow(font,skip,x,y+46,0xffb7accc);
+        if(held!=0)ctx.fill(x-149,y+58,x-149+(int)Math.clamp((now-held)*298/3000,0,298),y+60,0xffd7baff);
+    }
+    Watch(){
+        net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((ctx,delta)->countdown(ctx));
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message,overlay)->{
+            var mc=MinecraftClient.getInstance();
+            if(overlay||!on||connection==null||connection!=mc.getNetworkHandler()||!boatLabs(mc)||
+                System.currentTimeMillis()>=deadline)return true;
+            String s=message.getString();
+            if(table&&Times.footer(s)){
+                table=false;deadline=0;parser.step=0;
+                return false;
+            }
+            if(s.contains("»"))return true;
+            if(!table&&!s.strip().startsWith("--- "))return true;
+            String hit=parser.accept(s);
+            if(!table&&parser.step==0&&hit==null)return true;
+            table=true;
+            if(hit!=null&&!clock.complete){
+                clock.result(hit);
+                if(clock.start!=0)Live.LOG.info("Citadel premiere scheduled at {}",clock.start);
+            }
+            return !(s.startsWith("--- ")&&s.contains(" times for CitadelOfVoid ---")||
+                s.startsWith("Time frame:")||s.startsWith("Show:")||s.startsWith("Your position:")||
+                s.strip().matches("(?:七)?[0-9]+ *[^|]*\\|.*"));
+        });
+    }
+    void reset(){
+        still=0;deadline=held=0;
+        clock.reset(System.currentTimeMillis());
+    }
+    int toggle(boolean value){
+        on=value;reset();
+        try{
+            if(on)Files.deleteIfExists(OFF);
+            else{Files.createDirectories(OFF.getParent());Files.writeString(OFF,"1");}
+        }catch(Exception e){Live.LOG.warn("Cannot save watch setting",e);}
+        return note(on?"Auto on • 5 min":"Auto off");
+    }
+    int note(String s){
+        MinecraftClient.getInstance().player.sendMessage(Text.literal("Citadel • "+s),false);
+        return 1;
+    }
+    long tick(MinecraftClient mc){
+        var net=mc.getNetworkHandler();
+        if(connection!=net){connection=net;reset();}
+        if(!on||net==null||mc.player==null||!boatLabs(mc))return 0;
+        long now=System.currentTimeMillis();
+        if(clock.request(now)){
+            deadline=now+8000;table=false;parser.step=0;
+            net.sendChatCommand("t times CitadelOfVoid");
+        }
+        if(clock.start==0)return 0;
+        var p=mc.player;
+        long remaining=clock.start-now;
+        if(mc.currentScreen!=null||!mc.isWindowFocused()||!p.isAlive()||p.hasVehicle()||
+            (!p.isOnGround()&&!p.isSpectator())||p.hurtTime>0||p.getVelocity().horizontalLengthSquared()>.0001||p.isUsingItem())still=0;
+        else still++;
+        long window=mc.getWindow().getHandle();
+        boolean cancel=mc.currentScreen==null&&mc.isWindowFocused()&&
+            (glfwGetKey(window,GLFW_KEY_DELETE)==GLFW_PRESS||glfwGetKey(window,GLFW_KEY_BACKSPACE)==GLFW_PRESS);
+        if(!cancel)held=0;
+        else if(held==0)held=now;
+        if(cancel&&now-held>=3000){
+            clock.start=0;
+            note("Skipped. No travel.");
+        }else if(remaining<0){
+            clock.start=0;
+            note("Live start missed. Use /cov3d to watch locally.");
+        }else if(remaining<=3000&&still>=20&&!cancel){
+            long start=clock.start;clock.start=0;return start;
+        }
+        return 0;
+    }
+}

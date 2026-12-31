@@ -95,13 +95,13 @@ final class Watch {
                 table=false;deadline=0;parser.step=0;
                 return false;
             }
-            if(s.contains("»"))return true;
+            if(s.contains("»")&&!s.strip().startsWith("--- "))return true;
             if(!table&&!s.strip().startsWith("--- "))return true;
             String hit=parser.accept(s);
             if(!table&&parser.step==0&&hit==null)return true;
             table=true;
             if(hit!=null&&!clock.complete){
-                clock.result(hit);
+                clock.result(hit,System.currentTimeMillis());
                 if(clock.complete){
                     confirmed=true;
                     try{
@@ -149,7 +149,9 @@ final class Watch {
         if(!on||net==null||mc.player==null||!boatLabs(mc))return 0;
         long now=System.currentTimeMillis();
         if(clock.request(now)){
-            deadline=now+8000;table=false;parser.step=0;
+            // Preserve a partially received table on retry. A fresh header restarts parsing.
+            if(now>=deadline){table=false;parser.step=0;}
+            deadline=now+8000;
             net.sendChatCommand("t times CitadelOfVoid");
         }
         if(clock.start==0)return 0;

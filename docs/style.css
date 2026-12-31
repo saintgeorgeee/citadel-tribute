@@ -27,3 +27,5 @@ p { margin: 0 0 22px; text-wrap: balance }
   .button { padding: 12px 11px; font-size: 13px }
 }
 @media (prefers-reduced-motion: reduce) { .button { transition: none } }
+.source { display: inline-block; margin-top: 20px; font-size: 14px; color: #63594f; text-underline-offset: 4px }
+.source:hover, .source:focus-visible { color: #302B25 }

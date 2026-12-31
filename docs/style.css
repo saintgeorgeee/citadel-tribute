@@ -3,8 +3,9 @@ body {
   min-height: 100svh;
   display: grid;
   place-items: center;
-  background: #F7F3E9;
-  color: #302B25;
+  background: #080609;
+  text-shadow: 0 1px 5px #000;
+  color: white;
   font: 400 16px/1.6 ui-sans-serif, system-ui, sans-serif;
   text-align: center;
 }
@@ -14,18 +15,29 @@ p { margin: 0 0 22px; text-wrap: balance }
 .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 36px }
 .button {
   padding: 12px 20px;
-  background: #302B25;
-  color: #F7F3E9;
+  background: #fff;
+  text-shadow: none;
+  color: #17141a;
   border-radius: 7px;
   font-size: 14px;
   text-decoration: none;
   transition: background-color .25s ease;
 }
-.button:hover { background: #544a40 }
-.button:focus-visible { outline: 2px solid #302B25; outline-offset: 4px }
+.button:hover { background: #e8e4ed }
+.button:focus-visible { outline: 2px solid white; outline-offset: 4px }
 @media (max-width: 400px) {
   .button { padding: 12px 11px; font-size: 13px }
 }
 @media (prefers-reduced-motion: reduce) { .button { transition: none } }
-.source { display: inline-block; margin-top: 20px; font-size: 14px; color: #63594f; text-underline-offset: 4px }
-.source:hover, .source:focus-visible { color: #302B25 }
+.source { display: inline-block; margin-top: 20px; font-size: 14px; color: #eee; text-underline-offset: 4px }
+.source:hover, .source:focus-visible { color: white }
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -7% -2% -2%;
+  z-index: -1;
+  background: url("citadel.png") 56% 55% / cover no-repeat;
+  opacity: .44;
+  filter: blur(4px);
+}

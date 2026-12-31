@@ -72,6 +72,12 @@ const file = document.querySelector('#file');
 const choose = document.querySelector('#choose');
 const save = document.querySelector('#save');
 const message = document.querySelector('#status');
+// Load the static icon before the file picker opens. Audio stays local.
+const icon = fetch('pack.png').then(async response => {
+  if (!response.ok) return null;
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  return bytes[0] === 137 && bytes[1] === 80 ? bytes : null;
+}).catch(() => null);
 choose.onclick = () => file.click();
 file.onchange = async () => {
   const input = file.files[0];
@@ -96,8 +102,11 @@ file.onchange = async () => {
     const name = input.name.slice(0, -4).replace(/[<>:"/\\|?*\x00-\x1f§]/g, '').trim().slice(0, 72) || 'Music';
     const meta = {pack: {description: 'Citadel • ' + name, pack_format: 46,
       supported_formats: [46, 75], min_format: 46, max_format: 75}};
-    const zip = pack([['pack.mcmeta', text.encode(JSON.stringify(meta))],
-      ['assets/covsheep/soundtrack.wav', wav(audio)]]);
+    const png = await icon;
+    const entries = [['pack.mcmeta', text.encode(JSON.stringify(meta))]];
+    if (png) entries.push(['pack.png', png]);
+    entries.push(['assets/covsheep/soundtrack.wav', wav(audio)]);
+    const zip = pack(entries);
     save.download = 'Citadel - ' + name + '.zip';
     save.href = URL.createObjectURL(zip);
     save.hidden = false;

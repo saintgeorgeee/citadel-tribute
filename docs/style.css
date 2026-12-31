@@ -35,7 +35,7 @@ p { margin: 0 0 22px; text-wrap: balance }
 body::before {
   content: "";
   position: fixed;
-  inset: -7% -2% -2%;
+  inset: -10% -3% -3%;
   z-index: -1;
   background: url("citadel.png?v=8") 56% 55% / cover no-repeat;
   opacity: .44;

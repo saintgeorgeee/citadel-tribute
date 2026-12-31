@@ -1,6 +1,6 @@
 package it.cov;
 
-// Wall-clock slots are shared, all state belongs to this connection only.
+// Only an observed transition from checkpoints to a finish can start automatic travel.
 final class Premiere {
     static final long PERIOD=300_000, LEAD=15_000;
     boolean armed,complete;
@@ -22,5 +22,10 @@ final class Premiere {
         if(row.isEmpty()){armed=true;return;}
         complete=true;
         if(armed&&slot!=0)start=slot+LEAD;
+    }
+    boolean manual(long now){
+        if(!complete||start!=0)return false;
+        start=now+LEAD;
+        return true;
     }
 }

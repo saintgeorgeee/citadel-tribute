@@ -1,6 +1,7 @@
 // Both targets read the same locally supplied scene.
 def stageDir = file('../live/src/main/resources/stage')
 tasks.named('processResources') {
+    exclude "**/*.wav", "**/*.mp3", "**/*.ogg"
     from('../LICENSE') { rename { 'LICENSE-citadel-ceremony' } }
 }
 tasks.named('jar') {

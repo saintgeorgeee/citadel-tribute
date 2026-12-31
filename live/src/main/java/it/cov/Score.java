@@ -20,13 +20,17 @@ final class Score {
     private volatile float gain;
     private boolean credits;
     private Thread worker;
+    private net.minecraft.resource.Resource packTrack;
+    boolean hasMusic(){return worker!=null&&!done;}
 
     static Score prepare(){
         stop();
         var s=active=new Score();
         s.volume();
         s.mc.getSoundManager().updateSoundVolume(SoundCategory.MASTER,0);
-        if(Files.isRegularFile(FILE)||Score.class.getResource("/stage/soundtrack.wav")!=null){
+        s.packTrack=s.mc.getResourceManager().getResource(
+            net.minecraft.util.Identifier.of("covsheep","soundtrack.wav")).orElse(null);
+        if(Files.isRegularFile(FILE)||s.packTrack!=null){
             s.worker=new Thread(s::play,"Citadel soundtrack");
             s.worker.setDaemon(true);
             s.worker.start();
@@ -68,7 +72,7 @@ final class Score {
     }
     private void play(){
         try(var raw=new BufferedInputStream(Files.isRegularFile(FILE)?Files.newInputStream(FILE):
-                Score.class.getResourceAsStream("/stage/soundtrack.wav"));
+                packTrack.getInputStream());
             var audio=AudioSystem.getAudioInputStream(raw)){
             var fmt=audio.getFormat();
             if(fmt.getSampleSizeInBits()!=16||fmt.isBigEndian()||!AudioFormat.Encoding.PCM_SIGNED.equals(fmt.getEncoding()))

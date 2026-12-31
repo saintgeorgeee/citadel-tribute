@@ -54,6 +54,7 @@ final class Watch {
             table=true;
             if(hit!=null&&!clock.complete){
                 clock.result(hit);
+                if(clock.complete&&clock.start==0)note("Citadel of Void has been beaten! Use /citadelceremony to watch and travel.");
                 if(clock.start!=0)Live.LOG.info("Citadel premiere scheduled at {}",clock.start);
             }
             return !(s.startsWith("--- ")&&s.contains(" times for CitadelOfVoid ---")||
@@ -64,6 +65,16 @@ final class Watch {
     void reset(){
         still=0;deadline=held=0;
         clock.reset(System.currentTimeMillis());
+    }
+    int ceremony(){
+        var mc=MinecraftClient.getInstance();
+        if(!boatLabs(mc)||connection==null||connection!=mc.getNetworkHandler())
+            return note("Join BoatLabs to watch the ceremony.");
+        if(!on)return note("Checks are disabled. Use /cov3d on first.");
+        if(!clock.complete)return note("Waiting for a confirmed Citadel of Void finish.");
+        if(!clock.manual(System.currentTimeMillis()))return note("Countdown already in progress.");
+        still=0;held=0;
+        return note("Starting in 15s. Stand still on foot. Hold Del for 3s to cancel travel.");
     }
     int toggle(boolean value){
         on=value;reset();
@@ -102,7 +113,7 @@ final class Watch {
             note("Skipped. No travel.");
         }else if(remaining<0){
             clock.start=0;
-            note("Live start missed. Use /cov3d to watch locally.");
+            note("Start missed. Stand still and use /citadelceremony to retry.");
         }else if(remaining<=3000&&still>=20&&!cancel){
             long start=clock.start;clock.start=0;return start;
         }

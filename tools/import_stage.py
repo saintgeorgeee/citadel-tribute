@@ -5,12 +5,9 @@ from zipfile import ZipFile
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("jar", type=Path)
-parser.add_argument("--audio", action="store_true", help="also import your soundtrack")
 args = parser.parse_args()
 target = Path(__file__).resolve().parents[1] / "live/src/main/resources/stage"
 names = ["map.bin", "show.zip"]
-if args.audio:
-    names.append("soundtrack.wav")
 with ZipFile(args.jar) as source:
     for name in names:
         if (target / name).exists():

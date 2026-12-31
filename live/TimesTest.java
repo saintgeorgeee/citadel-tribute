@@ -22,16 +22,20 @@ public class TimesTest {
         require(!Times.footer("Steve » --- page 1 of 2 >>> ---"));
         require(!Times.footer("--- SaintGeorgee times for CitadelOfVoid ---"));
         Premiere p=new Premiere();
-        p.reset(12345);require(p.request(13345));p.result("Sheepflub6");
+        p.reset(12345);require(!p.manual(12346));require(p.request(13345));p.result("Sheepflub6");
         require(p.complete&&p.start==0&&!p.request(300000));
-        p.reset(90000);require(p.request(91000));p.result(null);
+        require(p.manual(14000)&&p.start==29000);
+        require(!p.manual(15000)&&p.start==29000);
+        p.reset(90000);require(!p.manual(90001));require(p.request(91000));p.result(null);require(!p.manual(92000));
         require(p.request(300000));p.result("Sheepflub6");require(p.start==0);
         for(long join:new long[]{11000,150000,288000}){
             p.reset(join);require(p.request(join+1000));p.result("");
+            require(!p.manual(join+2000));
             require(!p.request(299999)&&p.request(300010));p.result("");
             require(p.request(600000+join%811));p.result("Sheepflub6");
+            require(!p.manual(603000));
             require(p.start==615000&&!p.request(900000));
         }
-        p.reset(599500);require(p.request(600500));p.result("Sheepflub6");require(p.start==0);
+        p.reset(599500);require(!p.manual(599600));require(p.request(600500));p.result("Sheepflub6");require(p.start==0);
     }
 }

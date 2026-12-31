@@ -6,11 +6,9 @@ import java.util.zip.*;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.*;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.*;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.*;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
@@ -38,23 +36,19 @@ public final class Live implements ClientModInitializer {
         }
         dir=path;
     }
-    boolean pending;
     public void onInitializeClient(){
         var watch=new Watch();
-        var k=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.covsheep.play",75,"category.covsheep"));
-        ClientCommandRegistrationCallback.EVENT.register((d,r)->d.register(literal("cov3d")
+        ClientCommandRegistrationCallback.EVENT.register((d,r)->{
+            d.register(literal("citadelceremony").executes(c->watch.ceremony()));
+            d.register(literal("cov3d")
             .then(literal("stopmusic").executes(c->Score.stop()))
             .then(literal("on").executes(c->watch.toggle(true)))
-            .then(literal("off").executes(c->watch.toggle(false)))
-            .executes(c->{pending=true;return 1;})));
+            .then(literal("off").executes(c->watch.toggle(false))));
+        });
         ClientTickEvents.END_CLIENT_TICK.register(mc->{
             Score.tick(mc);
             long start=watch.tick(mc);
-            if(start!=0)pending=true;
-            while(k.wasPressed())if(mc.currentScreen==null)pending=true;
-            if(mc.player==null){pending=false;return;}
-            if(!pending||mc.currentScreen!=null)return;
-            pending=false;
+            if(start==0||mc.player==null||mc.currentScreen!=null)return;
             if(mc.player.hasVehicle()||!mc.player.isAlive()||mc.player.hurtTime>0){
                 mc.player.sendMessage(Text.literal("Citadel • Stop somewhere safe and leave your vehicle first."),true);
                 return;
@@ -81,7 +75,7 @@ public final class Live implements ClientModInitializer {
         Film(MinecraftClient mc,long start){
             super(Text.literal("Citadel of Void"));
             world=mc.world;hp=mc.player.getHealth();
-            scheduled=start==0?0:System.nanoTime()+(start-System.currentTimeMillis())*1000000;
+            scheduled=System.nanoTime()+(start-System.currentTimeMillis())*1000000;
         }
         public boolean shouldPause(){return false;}
         int exitKey=-1;
@@ -129,7 +123,7 @@ public final class Live implements ClientModInitializer {
                 show=new Show(dir,1,names.subList(0,Math.min(75,names.size())));stage.extraSeats(show,names);show.cameraFilter=1;
                 cast=new Cast(show);
                 score=Score.prepare();
-                if(scheduled!=0)travel=new Travel(show);
+                travel=new Travel(show);
                 eye.update(client.world,client.player,false,false,1);
                 LOG.info("Stage loaded. Guests {}",show.guests.size());
             }catch(Exception e){fail(e);}
@@ -158,13 +152,13 @@ public final class Live implements ClientModInitializer {
                         ctx.drawCenteredTextWithShadow(textRenderer,"Citadel of Void   "+stage.built*100/stage.sections.size()+"%",width/2,height/2,0xffddddff);
                         return;
                     }
-                    epoch=scheduled==0?System.nanoTime()+4_000_000_000L:scheduled+3_000_000_000L;
+                    epoch=scheduled+3_000_000_000L;
                     score.start(epoch);
                 }
                 if(System.nanoTime()<epoch){
                     line(ctx,"Great things will always be remembered as such.",-25,1,0xffffff);
                     line(ctx,"Don't leave. It'll be worth it.",-11,1,0xffffff);
-                    line(ctx,"Raise volume for the best experience",17,1,0xdedede);
+                    if(score.hasMusic())line(ctx,"Raise volume for the best experience",17,1,0xdedede);
                     return;
                 }
                 double t=show.takes.pace.filmScript((System.nanoTime()-epoch)*1e-9);
